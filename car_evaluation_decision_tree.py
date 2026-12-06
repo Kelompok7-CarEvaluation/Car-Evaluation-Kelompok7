@@ -394,7 +394,7 @@ with st.sidebar:
     st.markdown('### 🚗 Car Evaluation Suite')
     menu = st.radio(
         'Pilih halaman:',
-        ['Dashboard Utama', 'Analisis Data', 'Machine Learning', 'Prediksi Mobil'],
+        ['Dashboard Utama', 'Analisis Data', 'Prediksi Mobil'],
     )
     st.divider()
     st.markdown('### 📂 Sumber Dataset')
@@ -587,59 +587,6 @@ elif menu == 'Analisis Data':
             for kalimat in analisis.ringkas_perbandingan():
                 st.write('- ' + kalimat)
             st.info(analisis.penjelasan_perbedaan())
-
-elif menu == 'Machine Learning':
-    with st.container(border=True):
-        st.subheader('🤖 Decision Tree Classifier')
-        st.write('Model memprediksi **class** dari enam atribut mobil. '
-                 'Data dipecah menjadi latih/uji dengan stratifikasi kelas dan random_state=42.')
-        opsi1, opsi2, opsi3 = st.columns(3)
-        persen_uji = opsi1.slider('Data uji (%)', min_value=10, max_value=40,
-                                  value=20, step=5)
-        max_depth = opsi2.slider('Kedalaman maksimum tree', min_value=2, max_value=25,
-                                  value=8, step=1)
-        leaf = opsi3.slider('Minimal sampel per leaf', min_value=1, max_value=20,
-                             value=1, step=1)
-
-    try:
-        model = ModelDecisionTree(df, test_size=persen_uji / 100,
-                                  max_depth=max_depth, min_samples_leaf=leaf)
-    except ValueError as e:
-        st.error(f'Gagal melatih Decision Tree: {e}')
-        st.stop()
-
-    st.caption(f'Data latih: {len(model.X_train):,} | '
-               f'Data uji: {len(model.X_test):,} | '
-               'Encoder: One-Hot | Algoritma: DecisionTreeClassifier')
-    hasil_metrik = model.evaluasi()
-    koloms = st.columns(4)
-    for kolom, (nama, nilai) in zip(koloms, hasil_metrik.items()):
-        kolom.metric(nama, f'{nilai * 100:.2f}%')
-
-    st.write('')
-    with st.container(border=True):
-        st.subheader('Evaluasi Model')
-        kiri, kanan = st.columns([1, 1])
-        with kiri:
-            st.write('**Classification Report**')
-            st.dataframe(model.laporan().round(3), use_container_width=True)
-        with kanan:
-            tampilkan_grafik(model.confusion_figure())
-
-    st.write('')
-    with st.container(border=True):
-        st.subheader('Feature Importance')
-        penting = model.feature_importance()
-        st.bar_chart(penting)
-        st.dataframe(penting.rename('Importance').to_frame(), use_container_width=True)
-
-    st.write('')
-    with st.container(border=True):
-        st.subheader('Visualisasi Decision Tree')
-        st.caption('Agar terbaca, tampilan pohon dibatasi hingga beberapa level; '
-                   'model tetap memanfaatkan kedalaman yang dipilih di atas.')
-        tampilan_depth = st.slider('Kedalaman pohon yang ditampilkan', 1, 4, 3)
-        tampilkan_grafik(model.tree_figure(max_plot_depth=tampilan_depth))
 
 elif menu == 'Prediksi Mobil':
     model = ModelDecisionTree(df)
